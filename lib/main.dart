@@ -26,7 +26,6 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-// Итоговая навигация: 5 вкладок = практики 3–5 в одном приложении
 class _HomePageState extends State<HomePage> {
   int _current = 0;
   bool _dark = false;

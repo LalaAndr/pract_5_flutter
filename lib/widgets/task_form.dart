@@ -1,5 +1,3 @@
-// Форма добавления теста (название + описание)
-
 import 'package:flutter/material.dart';
 
 class TaskForm extends StatefulWidget {

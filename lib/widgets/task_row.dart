@@ -1,6 +1,3 @@
-// ===== WIDGETS LAYER =====
-// Элемент списка: чекбокс + свайп для удаления
-
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 

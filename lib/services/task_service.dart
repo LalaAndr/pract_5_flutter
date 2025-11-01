@@ -5,7 +5,6 @@ class TaskService {
 
   List<Task> get tasks => List.unmodifiable(_tasks);
 
-  // Добавление нового теста
   Task addTask(String title, String? description) {
     final task = Task(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
@@ -17,7 +16,6 @@ class TaskService {
     return task;
   }
 
-  // Переключение состояния "выполнен"
   void toggleTask(String id) {
     final i = _tasks.indexWhere((t) => t.id == id);
     if (i == -1) return;
@@ -25,7 +23,6 @@ class TaskService {
     _tasks[i] = old.copyWith(isCompleted: !old.isCompleted);
   }
 
-  // Удаление теста → вернуть удалённый объект и его индекс
   _DeletedRecord? deleteTask(String id) {
     final i = _tasks.indexWhere((t) => t.id == id);
     if (i == -1) return null;
@@ -33,7 +30,6 @@ class TaskService {
     return _DeletedRecord(task: removed, index: i);
   }
 
-  // Восстановление теста по индексу (Undo)
   void restoreAt(int index, Task task) {
     if (index < 0 || index > _tasks.length) {
       _tasks.add(task);
@@ -43,7 +39,6 @@ class TaskService {
   }
 }
 
-// Вспомогательная структура для хранения удалённого теста
 class _DeletedRecord {
   final Task task;
   final int index;

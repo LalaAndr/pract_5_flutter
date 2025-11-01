@@ -1,5 +1,3 @@
-// Таблица со списком тестов
-
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 import 'task_row.dart';

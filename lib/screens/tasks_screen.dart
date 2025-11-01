@@ -20,7 +20,6 @@ class _TasksScreenState extends State<TasksScreen> {
   @override
   void initState() {
     super.initState();
-    // Демо-тесты для старта
     _svc.addTask('Информатика — Алгоритмы: основы', 'Блок-схемы, трассировка');
     _svc.addTask('Математика — Квадратные уравнения', 'Дискриминант, корни');
   }
