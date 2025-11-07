@@ -4,8 +4,8 @@ import 'task_row.dart';
 
 class TaskTable extends StatelessWidget {
   final List<Task> tasks;
-  final ValueChanged<String> onToggle;
-  final ValueChanged<String> onDelete;
+  final ValueChanged<int> onToggle;
+  final ValueChanged<int> onDelete;
   final VoidCallback onAddTap;
 
   const TaskTable({
@@ -18,29 +18,28 @@ class TaskTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (tasks.isEmpty) {
-      return const Center(child: Text('Нет тестов. Нажмите + чтобы добавить.'));
-    }
-
-    return Stack(
-      children: [
-        ListView.builder(
-          itemCount: tasks.length,
-          itemBuilder: (context, i) => TaskRow(
-            task: tasks[i],
-            onToggle: onToggle,
-            onDelete: onDelete,
-          ),
+    return Scaffold(
+      body: tasks.isEmpty
+          ? const Center(
+        child: Text(
+          'Нет тестов. Нажмите +, чтобы добавить новый.',
+          style: TextStyle(fontSize: 16, color: Colors.grey),
         ),
-        Positioned(
-          bottom: 16,
-          right: 16,
-          child: FloatingActionButton(
-            onPressed: onAddTap,
-            child: const Icon(Icons.add),
-          ),
+      )
+          : ListView.builder(
+        padding: const EdgeInsets.only(bottom: 80),
+        itemCount: tasks.length,
+        itemBuilder: (context, i) => TaskRow(
+          task: tasks[i],
+          onToggle: onToggle,
+          onDelete: onDelete,
         ),
-      ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: onAddTap,
+        icon: const Icon(Icons.add),
+        label: const Text('Добавить тест'),
+      ),
     );
   }
 }

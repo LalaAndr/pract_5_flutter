@@ -17,39 +17,50 @@ class _TasksScreenState extends State<TasksScreen> {
   final TaskService _svc = TaskService();
   ViewState _view = ViewState.list;
 
-  @override
-  void initState() {
-    super.initState();
-    _svc.addTask('Информатика — Алгоритмы: основы', 'Блок-схемы, трассировка');
-    _svc.addTask('Математика — Квадратные уравнения', 'Дискриминант, корни');
-  }
-
   void _toForm() => setState(() => _view = ViewState.form);
   void _toList() => setState(() => _view = ViewState.list);
 
-  void _handleCreate(String title, String? desc) {
-    _svc.addTask(title, desc);
+  void _handleCreate(String title, String? desc, String? imageUrl) {
+    final task = Task(
+      id: DateTime.now().millisecondsSinceEpoch,
+      title: title,
+      description: desc ?? '',
+      createdAt: DateTime.now(),
+      isCompleted: false,
+      imageUrl: imageUrl ??
+          'https://cdn-icons-png.flaticon.com/512/3565/3565418.png',
+    );
+
+    _svc.addTask(task);
     setState(() => _view = ViewState.list);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Тест "$title" добавлен')));
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Тест "$title" добавлен')),
+    );
   }
 
-  void _handleToggle(String id) {
-    _svc.toggleTask(id);
+  void _handleToggle(int id) {
+    final index = _svc.tasks.indexWhere((t) => t.id == id);
+    if (index == -1) return;
+    _svc.toggleTask(index);
     setState(() {});
   }
 
-  void _handleDelete(String id) {
-    final rec = _svc.deleteTask(id);
-    if (rec == null) return;
+  void _handleDelete(int id) {
+    final index = _svc.tasks.indexWhere((t) => t.id == id);
+    if (index == -1) return;
+
+    final deleted = _svc.tasks[index];
+    _svc.deleteTask(index);
     setState(() {});
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Тест "${rec.task.title}" удалён'),
+        content: Text('Тест "${deleted.title}" удалён'),
         action: SnackBarAction(
           label: 'Отменить',
           onPressed: () {
-            _svc.restoreAt(rec.index, rec.task);
+            _svc.tasks.insert(index, deleted);
             setState(() {});
           },
         ),
@@ -62,11 +73,15 @@ class _TasksScreenState extends State<TasksScreen> {
     final body = _view == ViewState.list
         ? TaskTable(
       tasks: _svc.tasks,
-      onToggle: _handleToggle,
-      onDelete: _handleDelete,
+      onToggle: (id) => _handleToggle(id),
+      onDelete: (id) => _handleDelete(id),
       onAddTap: _toForm,
     )
-        : TaskForm(onSave: _handleCreate, onCancel: _toList);
+        : TaskForm(
+      onSave: (title, desc, imageUrl) =>
+          _handleCreate(title, desc, imageUrl),
+      onCancel: _toList,
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Тесты учащихся')),

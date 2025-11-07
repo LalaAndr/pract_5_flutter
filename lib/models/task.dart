@@ -1,24 +1,27 @@
 class Task {
-  final String id;
+  final int id;
   final String title;
-  final String? description;
+  final String description;
   final DateTime createdAt;
   final bool isCompleted;
+  final String imageUrl;
 
-  const Task({
+  Task({
     required this.id,
     required this.title,
-    this.description,
+    required this.description,
     required this.createdAt,
-    this.isCompleted = false,
+    required this.isCompleted,
+    required this.imageUrl,
   });
 
   Task copyWith({
-    String? id,
+    int? id,
     String? title,
     String? description,
     DateTime? createdAt,
     bool? isCompleted,
+    String? imageUrl,
   }) {
     return Task(
       id: id ?? this.id,
@@ -26,6 +29,7 @@ class Task {
       description: description ?? this.description,
       createdAt: createdAt ?? this.createdAt,
       isCompleted: isCompleted ?? this.isCompleted,
+      imageUrl: imageUrl ?? this.imageUrl,
     );
   }
 }

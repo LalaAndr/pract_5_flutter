@@ -3,44 +3,88 @@ import '../models/task.dart';
 class TaskService {
   final List<Task> _tasks = [];
 
-  List<Task> get tasks => List.unmodifiable(_tasks);
-
-  Task addTask(String title, String? description) {
-    final task = Task(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      title: title,
-      description: description,
-      createdAt: DateTime.now(),
-    );
-    _tasks.add(task);
-    return task;
+  TaskService() {
+    _initDefaultTasks();
   }
 
-  void toggleTask(String id) {
-    final i = _tasks.indexWhere((t) => t.id == id);
-    if (i == -1) return;
-    final old = _tasks[i];
-    _tasks[i] = old.copyWith(isCompleted: !old.isCompleted);
+  void _initDefaultTasks() {
+    _tasks.addAll([
+      Task(
+        id: 1,
+        title: 'Основы информатики',
+        description: 'Тест по базовым понятиям и алгоритмам',
+        createdAt: DateTime.now(),
+        isCompleted: false,
+        imageUrl: getImageUrlById(1),
+      ),
+      Task(
+        id: 2,
+        title: 'Квадратные уравнения',
+        description: 'Задачи по математическому анализу',
+        createdAt: DateTime.now(),
+        isCompleted: false,
+        imageUrl: getImageUrlById(2),
+      ),
+      Task(
+        id: 3,
+        title: 'Логические выражения',
+        description: 'Практика по булевой алгебре',
+        createdAt: DateTime.now(),
+        isCompleted: false,
+        imageUrl: getImageUrlById(3),
+      ),
+      Task(
+        id: 4,
+        title: 'Системы счисления',
+        description: 'Преобразования и переводы чисел',
+        createdAt: DateTime.now(),
+        isCompleted: false,
+        imageUrl: getImageUrlById(4),
+      ),
+      Task(
+        id: 5,
+        title: 'Графики функций',
+        description: 'Визуализация и анализ математических зависимостей',
+        createdAt: DateTime.now(),
+        isCompleted: false,
+        imageUrl: getImageUrlById(5),
+      ),
+    ]);
   }
 
-  _DeletedRecord? deleteTask(String id) {
-    final i = _tasks.indexWhere((t) => t.id == id);
-    if (i == -1) return null;
-    final removed = _tasks.removeAt(i);
-    return _DeletedRecord(task: removed, index: i);
-  }
-
-  void restoreAt(int index, Task task) {
-    if (index < 0 || index > _tasks.length) {
-      _tasks.add(task);
-    } else {
-      _tasks.insert(index, task);
+  String getImageUrlById(int id) {
+    switch (id) {
+      case 1:
+        return 'https://cdn-icons-png.flaticon.com/512/2920/2920277.png';
+      case 2:
+        return 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+      case 3:
+        return 'https://cdn-icons-png.flaticon.com/512/1281/1281161.png';
+      case 4:
+        return 'https://cdn-icons-png.flaticon.com/512/236/236832.png';
+      case 5:
+        return 'https://cdn-icons-png.flaticon.com/512/1828/1828884.png';
+      default:
+        return 'https://cdn-icons-png.flaticon.com/512/3565/3565418.png';
     }
   }
-}
 
-class _DeletedRecord {
-  final Task task;
-  final int index;
-  const _DeletedRecord({required this.task, required this.index});
+  List<Task> get tasks => _tasks;
+
+  void addTask(Task task) {
+    final taskWithImage = task.copyWith(
+      imageUrl: getImageUrlById(task.id),
+    );
+    _tasks.add(taskWithImage);
+  }
+
+  void toggleTask(int index) {
+    _tasks[index] = _tasks[index].copyWith(
+      isCompleted: !_tasks[index].isCompleted,
+    );
+  }
+
+  void deleteTask(int index) {
+    _tasks.removeAt(index);
+  }
 }
