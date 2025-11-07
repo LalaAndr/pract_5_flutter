@@ -33,11 +33,11 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final pages = const [
-      HomeScreen(),                 // Практика 3: базовые виджеты + тема
-      ColumnInformaticsScreen(),    // Практика 4: Column + Scroll (+ add/delete + Key)
-      ListViewMathScreen(),         // Практика 4: ListView (+ add/delete + Key)
-      SeparatedAllTestsScreen(),    // Практика 4: ListView.separated (+ add/delete + Key)
-      TasksScreen(),             // Практика 5: список тестов (чекбокс + свайп-удаление + undo + форма)
+      HomeScreen(),
+      ColumnInformaticsScreen(),
+      ListViewMathScreen(),
+      SeparatedAllTestsScreen(),
+      TasksScreen(),
     ];
 
     return MaterialApp(
