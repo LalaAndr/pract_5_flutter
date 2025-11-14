@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../services/task_service.dart';
 import '../widgets/task_table.dart';
 import '../widgets/task_form.dart';
 import '../models/task.dart';
-import 'home_screen.dart';
 
+/// Состояние экрана: список тестов или форма добавления
 enum ViewState { list, form }
 
 class TasksScreen extends StatefulWidget {
@@ -21,7 +22,7 @@ class _TasksScreenState extends State<TasksScreen> {
   void _toForm() => setState(() => _view = ViewState.form);
   void _toList() => setState(() => _view = ViewState.list);
 
-  void _handleCreate(String title, String? desc, String? imageUrl) {
+  void _create(String title, String? desc, String? img) {
     final task = Task(
       id: DateTime.now().millisecondsSinceEpoch,
       title: title,
@@ -29,25 +30,25 @@ class _TasksScreenState extends State<TasksScreen> {
       createdAt: DateTime.now(),
       isCompleted: false,
       imageUrl:
-      imageUrl ?? 'https://cdn-icons-png.flaticon.com/512/3565/3565418.png',
+      img ?? 'https://cdn-icons-png.flaticon.com/512/3565/3565418.png',
     );
 
     _svc.addTask(task);
-    setState(() => _view = ViewState.list);
+    _toList();
 
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text('Тест "$title" добавлен')));
   }
 
-  void _handleToggle(int id) {
-    final index = _svc.tasks.indexWhere((t) => t.id == id);
+  void _toggle(int id) {
+    final index = _svc.tasks.indexWhere((e) => e.id == id);
     if (index == -1) return;
     _svc.toggleTask(index);
     setState(() {});
   }
 
-  void _handleDelete(int id) {
-    final index = _svc.tasks.indexWhere((t) => t.id == id);
+  void _delete(int id) {
+    final index = _svc.tasks.indexWhere((e) => e.id == id);
     if (index == -1) return;
 
     final deleted = _svc.tasks[index];
@@ -73,46 +74,25 @@ class _TasksScreenState extends State<TasksScreen> {
     final body = _view == ViewState.list
         ? TaskTable(
       tasks: _svc.tasks,
-      onToggle: (id) => _handleToggle(id),
-      onDelete: (id) => _handleDelete(id),
+      onToggle: _toggle,
+      onDelete: _delete,
       onAddTap: _toForm,
     )
         : TaskForm(
-      onSave: (title, desc, imageUrl) =>
-          _handleCreate(title, desc, imageUrl),
+      onSave: _create,
       onCancel: _toList,
     );
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Тесты учащихся"),
-        centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
+        title: const Text('Задания'),
+        centerTitle: true,
       ),
-
-      body: Column(
-        children: [
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const HomeScreen()),
-              );
-            },
-            child: const Text("Вернуться на главную"),
-          ),
-
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: body,
-            ),
-          ),
-        ],
-      ),
+      body: body,
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'column_informatics_screen.dart';
+import 'package:go_router/go_router.dart';
 
 class ListViewMathScreen extends StatefulWidget {
   const ListViewMathScreen({super.key});
@@ -10,50 +10,41 @@ class ListViewMathScreen extends StatefulWidget {
 
 class _ListViewMathScreenState extends State<ListViewMathScreen> {
   final _controller = TextEditingController();
+
   final List<_Item> _items = [
-    _Item(id: 1, title: 'Квадратные уравнения'),
-    _Item(id: 2, title: 'Треугольники'),
-    _Item(id: 3, title: 'Интегралы'),
+    _Item(id: 1, title: "Квадратные уравнения"),
+    _Item(id: 2, title: "Производные"),
+    _Item(id: 3, title: "Интегралы"),
   ];
 
-  void _addItem() {
+  void _add() {
     final t = _controller.text.trim();
     if (t.isEmpty) return;
-    final newId =
-    _items.isEmpty ? 1 : (_items.map((e) => e.id).reduce((a, b) => a > b ? a : b) + 1);
 
     setState(() {
-      _items.add(_Item(id: newId, title: t));
+      final id =
+      _items.isEmpty ? 1 : _items.map((e) => e.id).reduce((a, b) => a > b ? a : b) + 1;
+      _items.add(_Item(id: id, title: t));
       _controller.clear();
     });
-  }
-
-  void _removeItem(_Item item) {
-    setState(() => _items.removeWhere((e) => e.id == item.id));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading:
+        IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
         title: const Text("Математика"),
         centerTitle: true,
       ),
 
       body: Column(
         children: [
+          const SizedBox(height: 12),
+
           ElevatedButton(
-            onPressed: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => const ColumnInformaticsScreen()),
-              );
-            },
+            onPressed: () => context.push('/informatics'),
             child: const Text("Перейти к информатике"),
           ),
 
@@ -66,29 +57,23 @@ class _ListViewMathScreenState extends State<ListViewMathScreen> {
                     controller: _controller,
                     textAlign: TextAlign.center,
                     decoration: const InputDecoration(
-                      hintText: 'Добавить тему по математике',
+                      hintText: "Добавить тему",
                       border: OutlineInputBorder(),
                     ),
-                    onSubmitted: (_) => _addItem(),
                   ),
                 ),
                 const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: _addItem,
-                  child: const Text('Добавить'),
-                ),
+                ElevatedButton(onPressed: _add, child: const Text("Добавить"))
               ],
             ),
           ),
 
           Expanded(
             child: ListView(
-              children: _items.map((item) {
+              children: _items.map((e) {
                 return ListTile(
-                  key: ValueKey(item.id),
-                  title: Text(item.title, textAlign: TextAlign.center),
-                  leading: const Icon(Icons.calculate),
-                  onTap: () => _removeItem(item),
+                  title: Text(e.title, textAlign: TextAlign.center),
+                  onTap: () => setState(() => _items.remove(e)),
                 );
               }).toList(),
             ),
@@ -102,5 +87,5 @@ class _ListViewMathScreenState extends State<ListViewMathScreen> {
 class _Item {
   final int id;
   final String title;
-  _Item({required this.id, required this.title});
+  const _Item({required this.id, required this.title});
 }

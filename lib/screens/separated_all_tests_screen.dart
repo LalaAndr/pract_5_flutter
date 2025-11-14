@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'tasks_screen.dart';
 
 class SeparatedAllTestsScreen extends StatefulWidget {
   const SeparatedAllTestsScreen({super.key});
+
   @override
   State<SeparatedAllTestsScreen> createState() =>
       _SeparatedAllTestsScreenState();
@@ -12,36 +14,29 @@ class _SeparatedAllTestsScreenState extends State<SeparatedAllTestsScreen> {
   final _controller = TextEditingController();
 
   final List<_Item> _items = [
-    _Item(id: 1, title: 'Информатика — Алгоритмы'),
-    _Item(id: 2, title: 'Информатика — Базы данных'),
-    _Item(id: 3, title: 'Математика — Интегралы'),
+    _Item(id: 1, title: "Информатика — Алгоритмы"),
+    _Item(id: 2, title: "Информатика — БД"),
+    _Item(id: 3, title: "Математика — Интегралы"),
   ];
 
-  void _addItem() {
-    final text = _controller.text.trim();
-    if (text.isEmpty) return;
-
-    final newId =
-    _items.isEmpty ? 1 : (_items.map((e) => e.id).reduce((a, b) => a > b ? a : b) + 1);
+  void _add() {
+    final t = _controller.text.trim();
+    if (t.isEmpty) return;
 
     setState(() {
-      _items.add(_Item(id: newId, title: text));
+      final id =
+      _items.isEmpty ? 1 : _items.map((e) => e.id).reduce((a, b) => a > b ? a : b) + 1;
+      _items.add(_Item(id: id, title: t));
       _controller.clear();
     });
-  }
-
-  void _removeItem(_Item item) {
-    setState(() => _items.removeWhere((e) => e.id == item.id));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading:
+        IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
         title: const Text("Все тесты"),
         centerTitle: true,
       ),
@@ -51,12 +46,7 @@ class _SeparatedAllTestsScreenState extends State<SeparatedAllTestsScreen> {
           const SizedBox(height: 12),
 
           ElevatedButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const TasksScreen()),
-              );
-            },
+            onPressed: () => context.push('/tasks'),
             child: const Text("Перейти к заданиям"),
           ),
 
@@ -67,17 +57,15 @@ class _SeparatedAllTestsScreenState extends State<SeparatedAllTestsScreen> {
                 Expanded(
                   child: TextField(
                     controller: _controller,
-                    textAlign: TextAlign.center,
                     decoration: const InputDecoration(
-                      hintText: 'Добавить тест',
+                      hintText: "Добавить тест",
                       border: OutlineInputBorder(),
                     ),
-                    onSubmitted: (_) => _addItem(),
+                    textAlign: TextAlign.center,
                   ),
                 ),
                 const SizedBox(width: 8),
-                ElevatedButton(
-                    onPressed: _addItem, child: const Text('Добавить')),
+                ElevatedButton(onPressed: _add, child: const Text("Добавить")),
               ],
             ),
           ),
@@ -87,18 +75,14 @@ class _SeparatedAllTestsScreenState extends State<SeparatedAllTestsScreen> {
               separatorBuilder: (_, __) => const Divider(height: 1),
               itemCount: _items.length,
               itemBuilder: (_, i) {
-                final item = _items[i];
+                final e = _items[i];
                 return ListTile(
-                  key: ValueKey(item.id),
-                  leading: Icon(item.title.startsWith("Информатика")
-                      ? Icons.computer
-                      : Icons.calculate),
-                  title: Text(item.title, textAlign: TextAlign.center),
-                  onTap: () => _removeItem(item),
+                  title: Text(e.title, textAlign: TextAlign.center),
+                  onTap: () => setState(() => _items.remove(e)),
                 );
               },
             ),
-          ),
+          )
         ],
       ),
     );
@@ -108,5 +92,5 @@ class _SeparatedAllTestsScreenState extends State<SeparatedAllTestsScreen> {
 class _Item {
   final int id;
   final String title;
-  _Item({required this.id, required this.title});
+  const _Item({required this.id, required this.title});
 }
