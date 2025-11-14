@@ -3,6 +3,7 @@ import '../services/task_service.dart';
 import '../widgets/task_table.dart';
 import '../widgets/task_form.dart';
 import '../models/task.dart';
+import 'home_screen.dart';
 
 enum ViewState { list, form }
 
@@ -27,16 +28,15 @@ class _TasksScreenState extends State<TasksScreen> {
       description: desc ?? '',
       createdAt: DateTime.now(),
       isCompleted: false,
-      imageUrl: imageUrl ??
-          'https://cdn-icons-png.flaticon.com/512/3565/3565418.png',
+      imageUrl:
+      imageUrl ?? 'https://cdn-icons-png.flaticon.com/512/3565/3565418.png',
     );
 
     _svc.addTask(task);
     setState(() => _view = ViewState.list);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Тест "$title" добавлен')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Тест "$title" добавлен')));
   }
 
   void _handleToggle(int id) {
@@ -84,10 +84,34 @@ class _TasksScreenState extends State<TasksScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Тесты учащихся')),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 250),
-        child: body,
+      appBar: AppBar(
+        title: const Text("Тесты учащихся"),
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+
+      body: Column(
+        children: [
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const HomeScreen()),
+              );
+            },
+            child: const Text("Вернуться на главную"),
+          ),
+
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: body,
+            ),
+          ),
+        ],
       ),
     );
   }
