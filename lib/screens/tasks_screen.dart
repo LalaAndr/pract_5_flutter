@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import '../services/task_service.dart';
 import '../widgets/task_table.dart';
 import '../widgets/task_form.dart';
 import '../models/task.dart';
+import '../state/user_state_provider.dart';
 
-/// Состояние экрана: список тестов или форма добавления
 enum ViewState { list, form }
 
 class TasksScreen extends StatefulWidget {
@@ -16,52 +17,55 @@ class TasksScreen extends StatefulWidget {
 }
 
 class _TasksScreenState extends State<TasksScreen> {
-  final TaskService _svc = TaskService();
+  final TaskService _svc = GetIt.instance<TaskService>();
   ViewState _view = ViewState.list;
 
   void _toForm() => setState(() => _view = ViewState.form);
   void _toList() => setState(() => _view = ViewState.list);
 
   void _create(String title, String? desc, String? img) {
-    final task = Task(
+    final newTask = Task(
       id: DateTime.now().millisecondsSinceEpoch,
       title: title,
-      description: desc ?? '',
+      description: desc ?? "",
       createdAt: DateTime.now(),
       isCompleted: false,
-      imageUrl:
-      img ?? 'https://cdn-icons-png.flaticon.com/512/3565/3565418.png',
+      imageUrl: img ??
+          "https://cdn-icons-png.flaticon.com/512/3565/3565418.png",
     );
 
-    _svc.addTask(task);
+    _svc.addTask(newTask);
     _toList();
 
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Тест "$title" добавлен')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Тест "$title" добавлен')),
+    );
   }
 
   void _toggle(int id) {
-    final index = _svc.tasks.indexWhere((e) => e.id == id);
+    final index = _svc.tasks.indexWhere((t) => t.id == id);
     if (index == -1) return;
+
     _svc.toggleTask(index);
     setState(() {});
   }
 
   void _delete(int id) {
-    final index = _svc.tasks.indexWhere((e) => e.id == id);
+    final index = _svc.tasks.indexWhere((t) => t.id == id);
     if (index == -1) return;
 
-    final deleted = _svc.tasks[index];
+    final removed = _svc.tasks[index];
+
     _svc.deleteTask(index);
     setState(() {});
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Тест "${deleted.title}" удалён'),
+        content: Text('Тест "${removed.title}" удалён'),
         action: SnackBarAction(
-          label: 'Отменить',
+          label: "Отменить",
           onPressed: () {
-            _svc.tasks.insert(index, deleted);
+            _svc.tasks.insert(index, removed);
             setState(() {});
           },
         ),
@@ -71,6 +75,8 @@ class _TasksScreenState extends State<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final user = UserStateProvider.of(context);
+
     final body = _view == ViewState.list
         ? TaskTable(
       tasks: _svc.tasks,
@@ -85,14 +91,18 @@ class _TasksScreenState extends State<TasksScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        title: Text("Тесты учащихся — ${user.userName}"),
+        centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Задания'),
-        centerTitle: true,
       ),
-      body: body,
+
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        child: body,
+      ),
     );
   }
 }
