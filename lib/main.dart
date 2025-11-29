@@ -1,32 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'routes/app_router.dart';
-import 'services/task_service.dart';
-import 'state/user_state_provider.dart';
-
-final getIt = GetIt.instance;
 
 void main() {
-  getIt.registerLazySingleton<TaskService>(() => TaskService());
-  runApp(const AppWrapper());
+  runApp(const ProviderScope(child: MyApp()));
 }
 
-class AppWrapper extends StatelessWidget {
-  const AppWrapper({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return UserStateProvider(
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        routerConfig: appRouter,
-        title: 'Тестирование учащихся',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-          useMaterial3: true,
-        ),
-        darkTheme: ThemeData.dark(),
+    return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      title: 'Тестирование учащихся',
+      routerConfig: appRouter,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        useMaterial3: true,
       ),
+      darkTheme: ThemeData.dark(),
     );
   }
 }

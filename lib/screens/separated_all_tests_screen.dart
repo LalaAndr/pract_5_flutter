@@ -1,46 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'tasks_screen.dart';
 
-class SeparatedAllTestsScreen extends StatefulWidget {
+import '../providers/all_tests_provider.dart';
+import '../providers/informatics_provider.dart';
+import '../providers/math_provider.dart';
+import '../models/topic.dart';
+
+class SeparatedAllTestsScreen extends ConsumerStatefulWidget {
   const SeparatedAllTestsScreen({super.key});
 
   @override
-  State<SeparatedAllTestsScreen> createState() =>
+  ConsumerState<SeparatedAllTestsScreen> createState() =>
       _SeparatedAllTestsScreenState();
 }
 
-class _SeparatedAllTestsScreenState extends State<SeparatedAllTestsScreen> {
+class _SeparatedAllTestsScreenState
+    extends ConsumerState<SeparatedAllTestsScreen> {
   final _controller = TextEditingController();
-
-  final List<_Item> _items = [
-    _Item(id: 1, title: "Информатика — Алгоритмы"),
-    _Item(id: 2, title: "Информатика — БД"),
-    _Item(id: 3, title: "Математика — Интегралы"),
-  ];
-
-  void _add() {
-    final t = _controller.text.trim();
-    if (t.isEmpty) return;
-
-    setState(() {
-      final id =
-      _items.isEmpty ? 1 : _items.map((e) => e.id).reduce((a, b) => a > b ? a : b) + 1;
-      _items.add(_Item(id: id, title: t));
-      _controller.clear();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
+    final tests = ref.watch(allTestsProvider);
+
     return Scaffold(
       appBar: AppBar(
-        leading:
-        IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
         title: const Text("Все тесты"),
         centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.pop(),
+        ),
       ),
-
       body: Column(
         children: [
           const SizedBox(height: 12),
@@ -57,15 +48,18 @@ class _SeparatedAllTestsScreenState extends State<SeparatedAllTestsScreen> {
                 Expanded(
                   child: TextField(
                     controller: _controller,
+                    textAlign: TextAlign.center,
                     decoration: const InputDecoration(
-                      hintText: "Добавить тест",
+                      hintText: "Добавить новую тему",
                       border: OutlineInputBorder(),
                     ),
-                    textAlign: TextAlign.center,
                   ),
                 ),
                 const SizedBox(width: 8),
-                ElevatedButton(onPressed: _add, child: const Text("Добавить")),
+                ElevatedButton(
+                  onPressed: _addTopic,
+                  child: const Text("Добавить"),
+                ),
               ],
             ),
           ),
@@ -73,24 +67,70 @@ class _SeparatedAllTestsScreenState extends State<SeparatedAllTestsScreen> {
           Expanded(
             child: ListView.separated(
               separatorBuilder: (_, __) => const Divider(height: 1),
-              itemCount: _items.length,
+              itemCount: tests.length,
               itemBuilder: (_, i) {
-                final e = _items[i];
+                final Topic t = tests[i];
+
                 return ListTile(
-                  title: Text(e.title, textAlign: TextAlign.center),
-                  onTap: () => setState(() => _items.remove(e)),
+                  title: Text(t.title, textAlign: TextAlign.center),
+                  onTap: () {
+                    final lower = t.title.toLowerCase();
+
+                    if (lower.contains("алг") ||
+                        lower.contains("инф") ||
+                        lower.contains("структ") ||
+                        lower.contains("sql") ||
+                        lower.contains("бд")) {
+                      ref.read(informaticsProvider.notifier).remove(t.id);
+                    } else {
+                      ref.read(mathProvider.notifier).remove(t.id);
+                    }
+                  },
                 );
               },
             ),
-          )
+          ),
         ],
       ),
     );
   }
-}
 
-class _Item {
-  final int id;
-  final String title;
-  const _Item({required this.id, required this.title});
+  Future<void> _addTopic() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+
+    final lower = text.toLowerCase();
+
+    if (lower.startsWith("инф")) {
+      ref.read(informaticsProvider.notifier).add(text);
+    } else if (lower.startsWith("мат")) {
+      ref.read(mathProvider.notifier).add(text);
+    } else {
+      await showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text("Выберите категорию"),
+          content: Text('В какую категорию добавить тему «$text»?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                ref.read(informaticsProvider.notifier).add(text);
+                Navigator.pop(context);
+              },
+              child: const Text("Информатика"),
+            ),
+            TextButton(
+              onPressed: () {
+                ref.read(mathProvider.notifier).add(text);
+                Navigator.pop(context);
+              },
+              child: const Text("Математика"),
+            ),
+          ],
+        ),
+      );
+    }
+
+    _controller.clear();
+  }
 }
