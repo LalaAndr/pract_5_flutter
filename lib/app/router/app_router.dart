@@ -1,11 +1,13 @@
 import 'package:go_router/go_router.dart';
-import '../screens/home_screen.dart';
-import '../screens/column_informatics_screen.dart';
-import '../screens/listview_math_screen.dart';
-import '../screens/separated_all_tests_screen.dart';
-import '../screens/tasks_screen.dart';
-import '../screens/profile_screen.dart';
-import '../screens/settings_screen.dart';
+
+import '../../features/testing/presentation/screens/home_screen.dart';
+import '../../features/testing/presentation/screens/column_informatics_screen.dart';
+import '../../features/testing/presentation/screens/listview_math_screen.dart';
+import '../../features/testing/presentation/screens/separated_all_tests_screen.dart';
+
+import '../../features/testing/presentation/screens/tasks_screen.dart';
+import '../../features/testing/presentation/screens/profile_screen.dart';
+import '../../features/testing/presentation/screens/settings_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   routes: [

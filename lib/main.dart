@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'routes/app_router.dart';
-import 'providers/settings_provider.dart';
-import 'app/di/service_locator.dart';
+import 'app/router/app_router.dart';
+import 'core/di/service_locator.dart';
+import 'features/testing/presentation/providers/settings_provider.dart';
 
 void main() {
   setupDI();

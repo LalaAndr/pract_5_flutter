@@ -1,4 +1,4 @@
-import '../models/task.dart';
+import '../../domain/models/task.dart';
 
 class TaskService {
   final List<Task> _tasks = [];

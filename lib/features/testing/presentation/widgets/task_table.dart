@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/task.dart';
+import '../../domain/models/task.dart';
 import 'task_row.dart';
 
 class TaskTable extends StatelessWidget {

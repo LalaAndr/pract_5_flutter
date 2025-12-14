@@ -1,5 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../models/topic.dart';
+import '../../domain/models/topic.dart';
 import 'informatics_provider.dart';
 import 'math_provider.dart';
 

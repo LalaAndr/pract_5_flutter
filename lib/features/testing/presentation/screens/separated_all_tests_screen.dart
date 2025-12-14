@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/all_tests_provider.dart';
 import '../providers/informatics_provider.dart';
 import '../providers/math_provider.dart';
-import '../models/topic.dart';
+import '../../domain/models/topic.dart';
 
 class SeparatedAllTestsScreen extends ConsumerStatefulWidget {
   const SeparatedAllTestsScreen({super.key});

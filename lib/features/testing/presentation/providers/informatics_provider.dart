@@ -1,16 +1,16 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../models/topic.dart';
+import '../../domain/models/topic.dart';
 
-part 'math_provider.g.dart';
+part 'informatics_provider.g.dart';
 
 @riverpod
-class Math extends _$Math {
+class Informatics extends _$Informatics {
   @override
   List<Topic> build() {
     return const [
-      Topic(id: 1, title: "Квадратные уравнения"),
-      Topic(id: 2, title: "Производные"),
-      Topic(id: 3, title: "Интегралы"),
+      Topic(id: 1, title: "Алгоритмы: основы"),
+      Topic(id: 2, title: "Структуры данных"),
+      Topic(id: 3, title: "Базы данных (SQL)"),
     ];
   }
 

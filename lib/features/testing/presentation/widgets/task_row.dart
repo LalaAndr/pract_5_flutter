@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../models/task.dart';
-import '../services/task_service.dart';
+import '../../domain/models/task.dart';
 
 class TaskRow extends StatelessWidget {
   final Task task;
