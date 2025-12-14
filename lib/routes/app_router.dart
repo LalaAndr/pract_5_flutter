@@ -5,6 +5,7 @@ import '../screens/listview_math_screen.dart';
 import '../screens/separated_all_tests_screen.dart';
 import '../screens/tasks_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/settings_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   routes: [
@@ -37,6 +38,11 @@ final GoRouter appRouter = GoRouter(
       path: '/profile',
       name: 'profile',
       builder: (_, __) => const ProfileScreen(),
+    ),
+    GoRoute(
+      path: '/settings',
+      name: 'settings',
+      builder: (_, __) => const SettingsScreen(),
     ),
   ],
 );

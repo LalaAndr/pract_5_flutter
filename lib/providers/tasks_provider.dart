@@ -1,6 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
 import '../models/task.dart';
 import '../services/task_service.dart';
+import '../app/di/service_locator.dart';
 
 part 'tasks_provider.g.dart';
 
@@ -10,8 +12,8 @@ class Tasks extends _$Tasks {
 
   @override
   List<Task> build() {
-    _service = TaskService();
-    return _service.tasks;
+    _service = getIt<TaskService>();
+    return [..._service.tasks];
   }
 
   void addTask(String title, String? desc, String? img) {
@@ -45,6 +47,7 @@ class Tasks extends _$Tasks {
     final removed = state[index];
     _service.deleteTask(index);
     state = [..._service.tasks];
+
     return removed;
   }
 

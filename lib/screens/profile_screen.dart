@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/user_provider.dart';
 import 'package:go_router/go_router.dart';
+
+import '../providers/user_provider.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -22,8 +23,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final currentUser = ref.read(userNameProvider);
-    _controller.text = currentUser;
+    _controller.text = ref.read(userNameProvider);
   }
 
   @override
@@ -48,15 +48,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text("Текущее имя:", style: TextStyle(fontSize: 18)),
+            const Text(
+              "Текущее имя:",
+              style: TextStyle(fontSize: 18),
+            ),
             const SizedBox(height: 8),
             Text(
               name,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 24),
 
+            /// Поле ввода имени
             TextField(
               controller: _controller,
               decoration: const InputDecoration(
@@ -64,9 +72,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 border: OutlineInputBorder(),
               ),
             ),
-
             const SizedBox(height: 16),
 
+            /// Сохранить имя
             ElevatedButton(
               onPressed: () {
                 final newName = _controller.text.trim();
@@ -74,6 +82,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ref.read(userNameProvider.notifier).update(newName);
               },
               child: const Text("Сохранить"),
+            ),
+
+            const SizedBox(height: 32),
+            const Divider(),
+            const SizedBox(height: 16),
+
+            /// 🔥 КНОПКА НАСТРОЕК (ВОТ ОНА)
+            ElevatedButton.icon(
+              onPressed: () {
+                context.push('/settings');
+              },
+              icon: const Icon(Icons.settings),
+              label: const Text("Настройки"),
             ),
           ],
         ),
