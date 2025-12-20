@@ -9,6 +9,8 @@ import '../../features/testing/presentation/screens/tasks_screen.dart';
 import '../../features/testing/presentation/screens/profile_screen.dart';
 import '../../features/testing/presentation/screens/settings_screen.dart';
 
+import '../../features/testing/presentation/screens/online_tests_screen.dart';
+
 final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(
@@ -45,6 +47,11 @@ final GoRouter appRouter = GoRouter(
       path: '/settings',
       name: 'settings',
       builder: (_, __) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/online',
+      name: 'online_tests',
+      builder: (_, __) => const OnlineTestsScreen(),
     ),
   ],
 );

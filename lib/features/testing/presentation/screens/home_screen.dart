@@ -52,6 +52,7 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 30),
                 _navBtn(context, '/informatics', 'Информатика'),
                 _navBtn(context, '/math', 'Математика'),
+                _navBtn(context, '/online', 'Онлайн-тесты (API)'),
                 _navBtn(context, '/all', 'Все тесты'),
                 _navBtn(context, '/tasks', 'Задания'),
                 _navBtn(context, '/profile', 'Профиль'),

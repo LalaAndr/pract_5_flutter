@@ -1,5 +1,7 @@
 import 'package:get_it/get_it.dart';
+import 'package:dio/dio.dart';
 
+import '../../features/testing/data/remote/mathjs_remote_datasource.dart';
 import '../../features/testing/shared/services/task_service.dart';
 import '../../features/testing/data/repositories/tasks_repository_impl.dart';
 import '../../features/testing/domain/repositories/tasks_repository.dart';
@@ -19,6 +21,16 @@ import '../../../features/testing/domain/repositories/auth_repository.dart';
 import '../../../features/testing/domain/usecases/toggle_theme_usecase.dart';
 import '../../../features/testing/domain/usecases/save_user_usecase.dart';
 import '../../../features/testing/domain/usecases/load_user_usecase.dart';
+
+import '../../../features/testing/data/remote/trivia_api.dart';
+import '../../../features/testing/data/repositories/online_repository_impl.dart';
+import '../../../features/testing/domain/repositories/online_repository.dart';
+import '../../../features/testing/domain/usecases/get_informatics_online_usecase.dart';
+import '../../../features/testing/domain/usecases/get_math_online_usecase.dart';
+import '../../../features/testing/domain/usecases/get_categories_usecase.dart';
+import '../../../features/testing/domain/usecases/calculate_expression_usecase.dart';
+import '../../../features/testing/domain/usecases/random_expression_usecase.dart';
+
 
 final GetIt getIt = GetIt.instance;
 
@@ -59,4 +71,61 @@ void setupDI() {
           () => AuthRepositoryImpl(getIt()));
   getIt.registerLazySingleton(() => SaveUserUseCase(getIt()));
   getIt.registerLazySingleton(() => LoadUserUseCase(getIt()));
+
+
+  if (!getIt.isRegistered<Dio>(instanceName: 'triviaDio')) {
+    getIt.registerLazySingleton<Dio>(
+          () => Dio(BaseOptions(connectTimeout: const Duration(seconds: 10))),
+      instanceName: 'triviaDio',
+    );
+  }
+
+  if (!getIt.isRegistered<TriviaApi>()) {
+    getIt.registerLazySingleton<TriviaApi>(
+          () => TriviaApi(getIt<Dio>(instanceName: 'triviaDio')),
+    );
+  }
+
+  if (!getIt.isRegistered<OnlineRepository>()) {
+    getIt.registerLazySingleton<OnlineRepository>(
+          () => OnlineRepositoryImpl(
+        triviaApi: getIt<TriviaApi>(),
+        mathJs: getIt<MathJsRemoteDataSource>(),
+      ),
+    );
+  }
+
+
+
+  getIt.registerLazySingleton<Dio>(
+        () => Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+      ),
+    ),
+    instanceName: 'mathJsDio',
+  );
+
+  getIt.registerLazySingleton(
+        () => MathJsRemoteDataSource(
+      getIt<Dio>(instanceName: 'mathJsDio'),
+    ),
+  );
+
+  if (!getIt.isRegistered<CalculateExpressionUseCase>()) {
+    getIt.registerLazySingleton(
+          () => CalculateExpressionUseCase(
+        getIt<OnlineRepository>(),
+      ),
+    );
+  }
+
+  if (!getIt.isRegistered<RandomExpressionUseCase>()) {
+    getIt.registerLazySingleton(
+          () => RandomExpressionUseCase(
+        getIt<OnlineRepository>(),
+      ),
+    );
+  }
 }
