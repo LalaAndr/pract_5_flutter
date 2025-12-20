@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../../core/di/service_locator.dart';
+import '../../domain/usecases/toggle_theme_usecase.dart';
 import '../providers/settings_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -9,24 +10,19 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(appThemeModeProvider);
+    final theme = ref.watch(appThemeProvider);
+    final toggleThemeUseCase = getIt<ToggleThemeUseCase>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Настройки'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
-        ),
-      ),
-      body: ListTile(
+      appBar: AppBar(title: const Text('Настройки')),
+      body: SwitchListTile(
         title: const Text('Тёмная тема'),
-        trailing: Switch(
-          value: themeMode == ThemeMode.dark,
-          onChanged: (_) {
-            ref.read(appThemeModeProvider.notifier).toggleTheme();
-          },
-        ),
+        value: theme == 'dark',
+        onChanged: (_) async {
+          await ref
+              .read(appThemeProvider.notifier)
+              .toggle(toggleThemeUseCase);
+        },
       ),
     );
   }

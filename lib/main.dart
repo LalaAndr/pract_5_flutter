@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/di/service_locator.dart';
 import 'app/router/app_router.dart';
-import 'core/di/service_locator.dart';
 import 'features/testing/presentation/providers/settings_provider.dart';
+import 'utils/app_theme.dart' as app_theme;
 
 void main() {
   setupDI();
@@ -15,14 +16,15 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(appThemeModeProvider);
+    final theme = ref.watch(appThemeProvider);
 
     return MaterialApp.router(
       routerConfig: appRouter,
-      themeMode: themeMode,
-      theme: ThemeData.light(),
-      darkTheme: ThemeData.dark(),
-      debugShowCheckedModeBanner: false,
+      theme: app_theme.AppTheme.light,
+      darkTheme: app_theme.AppTheme.dark,
+      themeMode: theme == 'dark'
+          ? ThemeMode.dark
+          : ThemeMode.light,
     );
   }
 }
